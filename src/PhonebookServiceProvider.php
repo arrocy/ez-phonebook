@@ -20,6 +20,7 @@ class PhonebookServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         $this->injectSidebarMenu();
+        $this->registerDashboardCard();
     }
 
     protected function injectSidebarMenu(): void
@@ -27,8 +28,16 @@ class PhonebookServiceProvider extends ServiceProvider
         $items = config('menu.sidebar.workspace.items');
 
         if (isset($items)) {
-            $items[] = ['label' => 'Phonebooks', 'icon' => 'fa-solid fa-cubes', 'route' => 'phonebook.index'];
+            $items[] = ['label' => 'Phonebooks', 'icon' => 'fa-solid fa-address-book', 'route' => 'phonebook.index'];
             config(['menu.sidebar.workspace.items' => $items]);
         }
+    }
+
+    protected function registerDashboardCard(): void
+    {
+        $cards = config('dashboard.cards', []);
+        $cards[] = 'phonebook::dashboard-card';
+
+        config(['dashboard.cards' => $cards]);
     }
 }
