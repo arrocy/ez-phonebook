@@ -15,6 +15,9 @@ class PhonebookController extends Controller
 {
     public function index(Request $request): View
     {
+        \Helper::checkEnJson([base_path('arrocy/ez-phonebook/src'), base_path('arrocy/ez-phonebook/resources')], 'ez-phonebook');
+        \Helper::checkBrowserLang($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
+
         $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
         ]);
