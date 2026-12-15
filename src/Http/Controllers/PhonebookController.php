@@ -23,7 +23,7 @@ class PhonebookController extends Controller
         ]);
 
         $phonebooks = Phonebook::query()
-            ->where('user_id', auth()->id())
+            ->where('user_id', $request->user()->getAuthIdentifier())
             ->search($request->string('search')->toString())
             ->latest()
             ->paginate(10)
@@ -39,22 +39,22 @@ class PhonebookController extends Controller
         ]);
 
         $phonebook = new Phonebook($validated);
-        $phonebook->user()->associate(auth()->user());
+        $phonebook->user()->associate($request->user());
         $phonebook->save();
 
-        return redirect()->route('phonebook.index')->with('success', __('Phonebook created successfully.'));
+        return back()->with('success', __('Phonebook created successfully.'));
     }
 
-    public function edit(Phonebook $phonebook): View
+    public function edit(Request $request, Phonebook $phonebook): View
     {
-        $this->authorizeOwner($phonebook);
+        $this->authorizeOwner($request, $phonebook);
 
         return view('phonebook::edit', compact('phonebook'));
     }
 
     public function update(Request $request, Phonebook $phonebook): RedirectResponse
     {
-        $this->authorizeOwner($phonebook);
+        $this->authorizeOwner($request, $phonebook);
 
         $validated = $request->validate([
             'enabled' => ['required', 'boolean'],
@@ -69,23 +69,25 @@ class PhonebookController extends Controller
 
         $phonebook->update($validated);
 
-        return redirect()->route('phonebook.index')->with('success', __('Phonebook updated successfully.'));
+        return back()->with('success', __('Phonebook updated successfully.'));
     }
 
-    public function toggle(Phonebook $phonebook): RedirectResponse
+    public function toggle(Request $request, Phonebook $phonebook): RedirectResponse
     {
-        $this->authorizeOwner($phonebook);
+        $this->authorizeOwner($request, $phonebook);
+
         $phonebook->update(['enabled' => ! $phonebook->enabled]);
 
         return back()->with('success', __('Phonebook updated successfully.'));
     }
 
-    public function destroy(Phonebook $phonebook): RedirectResponse
+    public function destroy(Request $request, Phonebook $phonebook): RedirectResponse
     {
-        $this->authorizeOwner($phonebook);
+        $this->authorizeOwner($request, $phonebook);
+
         $phonebook->delete();
 
-        return redirect()->route('phonebook.index')->with('success', __('Phonebook deleted successfully.'));
+        return back()->with('success', __('Phonebook deleted successfully.'));
     }
 
     public function bulkDelete(Request $request): RedirectResponse
@@ -95,23 +97,23 @@ class PhonebookController extends Controller
             'ids.*' => ['required', 'integer', 'distinct'],
         ]);
 
-        DB::transaction(function () use ($validated): void {
+        DB::transaction(function () use ($validated, $request): void {
             Phonebook::query()
-                ->where('user_id', auth()->id())
+                ->where('user_id', $request->user()->getAuthIdentifier())
                 ->whereIn('id', $validated['ids'])
                 ->delete();
         });
 
-        return redirect()->route('phonebook.index')->with('success', __('Selected Phonebooks were deleted.'));
+        return back()->with('success', __('Selected Phonebooks were deleted.'));
     }
 
-    public function export(): StreamedResponse
+    public function export(Request $request): StreamedResponse
     {
         return \Helper::csvDownload(
             'phonebooks.csv',
             ['id', 'user_id', 'enabled', 'name', 'avatar', 'data', 'created_at', 'updated_at'],
             Phonebook::query()
-                ->where('user_id', auth()->id())
+                ->where('user_id', $request->user()->getAuthIdentifier())
                 ->orderBy('id')
                 ->cursor()
                 ->map(static fn (Phonebook $phonebook): array => [
@@ -205,16 +207,16 @@ class PhonebookController extends Controller
 
         $recordName = $validated['name'];
 
-        DB::transaction(function () use ($records, $recordName): void {
+        DB::transaction(function () use ($records, $recordName, $request): void {
             $phonebook = new Phonebook([
                 'name' => $recordName,
                 'data' => $records,
             ]);
-            $phonebook->user()->associate(auth()->user());
+            $phonebook->user()->associate($request->user());
             $phonebook->save();
         });
 
-        return redirect()->route('phonebook.index')->with('success', __('Imported :count CSV rows into :name.', [
+        return back()->with('success', __('Imported :count CSV rows into :name.', [
             'count' => count($records),
             'name' => $recordName,
         ]));
@@ -236,8 +238,8 @@ class PhonebookController extends Controller
         return $decodedData;
     }
 
-    private function authorizeOwner(Phonebook $phonebook): void
+    private function authorizeOwner(Request $request, Phonebook $phonebook): void
     {
-        abort_unless($phonebook->user_id === auth()->id(), 403, __('You are not the owner of this phonebook.'));
+        abort_unless($phonebook->user_id === $request->user()->getAuthIdentifier(), 403, __('You are not the owner of this phonebook.'));
     }
 }

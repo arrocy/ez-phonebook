@@ -22,7 +22,7 @@
                 <x-input name="avatar" id="edit-avatar" :value="$phonebook->avatar" label="Avatar" icon="fa-solid fa-image" />
             </div>
             <div class="pb-4">
-                <x-textarea name="data" id="edit-data" value="{!! old('data', $phonebook->data === null ? '' : json_encode($phonebook->data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) !!}" icon="fa-solid fa-file-lines" rows="5" />
+                <x-textarea name="data" id="edit-data" value="{!! old('data', $phonebook->data === null ? '' : json_encode($phonebook->data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) !!}" icon="fa-solid fa-file-lines" rows="8" />
             </div>
             <div class="d-flex justify-content-end gap-2 border-top pt-3">
                 <a href="{{ route('phonebook.index') }}" class="btn btn-light">@lang('Cancel')</a>

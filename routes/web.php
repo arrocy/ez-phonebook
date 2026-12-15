@@ -10,7 +10,7 @@ Route::middleware(['web', 'auth', 'verified'])->prefix('phonebook')->name('phone
     Route::get('/export', [PhonebookController::class, 'export'])->name('export');
     Route::get('/{phonebook}/edit', [PhonebookController::class, 'edit'])->name('edit');
     Route::put('/{phonebook}', [PhonebookController::class, 'update'])->name('update');
-    Route::get('/{phonebook}', [PhonebookController::class, 'toggle'])->name('toggle');
+    Route::patch('/{phonebook}/toggle', [PhonebookController::class, 'toggle'])->name('toggle');
     Route::delete('/{phonebook}', [PhonebookController::class, 'destroy'])->name('destroy');
     Route::delete('/', [PhonebookController::class, 'bulkDelete'])->name('bulk-destroy');
 });
